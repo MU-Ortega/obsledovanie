@@ -1,4 +1,4 @@
-var V='obsledovanie-v4',ASR='obs-asr-1';
+var V='obsledovanie-v5',ASR='obs-asr-1';
 var FILES=['./','./index.html','./lang.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 var EXTRA=['./asr/models.json','./asr/worker.js'];
 /* заголовки изоляции нужны, чтобы распознавание считалось в несколько потоков */
@@ -9,5 +9,5 @@ self.addEventListener('fetch',function(e){
   var r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;
   if(/\/asr\/.+\//.test(u.pathname)){ /* модель и движок: только из своего кэша, иначе сеть */
     e.respondWith(caches.open(ASR).then(function(c){return c.match(r.url)}).then(function(m){return m||fetch(r)}).then(iso));return}
-  e.respondWith(fetch(r).then(function(resp){if(resp&&resp.ok){var cp=resp.clone();caches.open(V).then(function(c){c.put(r,cp)})}return resp}).catch(function(){return caches.match(r).then(function(m){return m||(r.mode==='navigate'?caches.match('./index.html'):Response.error())})}).then(iso))
+  e.respondWith(fetch(r.mode==='navigate'?r.url:r,{cache:'no-cache'}).then(function(resp){if(resp&&resp.ok){var cp=resp.clone();caches.open(V).then(function(c){c.put(r,cp)})}return resp}).catch(function(){return caches.match(r).then(function(m){return m||(r.mode==='navigate'?caches.match('./index.html'):Response.error())})}).then(iso))
 });
