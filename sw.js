@@ -1,5 +1,5 @@
-var V='obsledovanie-v5',ASR='obs-asr-1';
-var FILES=['./','./index.html','./lang.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+var V='obsledovanie-v6',ASR='obs-asr-1';
+var FILES=['./','./index.html','./lang.js','./font/draft-italic.woff2','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 var EXTRA=['./asr/models.json','./asr/worker.js'];
 /* заголовки изоляции нужны, чтобы распознавание считалось в несколько потоков */
 function iso(r){if(!r||r.status===0||r.type==='opaque')return r;var h=new Headers(r.headers);h.set('Cross-Origin-Opener-Policy','same-origin');h.set('Cross-Origin-Embedder-Policy','require-corp');h.set('Cross-Origin-Resource-Policy','same-origin');return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h})}

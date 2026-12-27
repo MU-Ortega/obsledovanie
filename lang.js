@@ -24,7 +24,7 @@ ru:{
  asr_load:'Загружаю модель…',asr_step:'Расшифровка: {a} из {b}. Не закрывайте приложение.',asr_stop:'Остановить',asr_stopped:'Остановлено. Готово заметок: {n}.',asr_done:'Готово заметок: {n}. Проверьте текст: цифры и марки могут быть с ошибками.',asr_bad:' Не распознано: {n}.',asr_fail:'Не удалось запустить распознавание. Возможно, телефону не хватает памяти.',
  cols:'Что войдёт в таблицу отчёта',c_id:'ID',c_type:'Тип',c_text:'Текстовое поле',c_voice:'Расшифровка голоса',
  make_pdf:'Сформировать PDF',save_pdf:'Сохранить PDF',share:'Отправить…',need_photo:'Сначала добавьте хотя бы одно фото.',making:'Формирую PDF…',page:'Страница {n}',pdf_ready:'Отчёт готов ({k} КБ). Нажмите «Сохранить PDF». Страницы ниже можно также сохранить картинкой долгим нажатием.',pdf_fail:'Не удалось собрать PDF.',share_none:'Отправка файлов в этом браузере недоступна. Нажмите «Сохранить PDF».',pdf_file:'otchet',
- r_title:'Отчёт об обследовании',r_contractor:'Исполнитель',r_client:'Заказчик',r_audio:'есть аудиозаметка',r_none:'Пометок нет.'
+ r_page:'Стр. {a} из {b}',r_title:'Отчёт об обследовании',r_contractor:'Исполнитель',r_client:'Заказчик',r_audio:'есть аудиозаметка',r_none:'Пометок нет.'
 },
 en:{
  _name:'English',
@@ -49,5 +49,5 @@ en:{
  asr_load:'Loading the model…',asr_step:'Transcribing {a} of {b}. Keep the app open.',asr_stop:'Stop',asr_stopped:'Stopped. Notes done: {n}.',asr_done:'Notes done: {n}. Check the text: numbers and grades may be wrong.',asr_bad:' Not recognised: {n}.',asr_fail:'Speech recognition could not start. The phone may be short of memory.',
  cols:'Columns in the report table',c_id:'ID',c_type:'Type',c_text:'Text field',c_voice:'Voice transcript',
  make_pdf:'Create PDF',save_pdf:'Save PDF',share:'Share…',need_photo:'Add at least one photo first.',making:'Creating PDF…',page:'Page {n}',pdf_ready:'The report is ready ({k} KB). Tap “Save PDF”. You can also save the pages below as pictures with a long press.',pdf_fail:'The PDF could not be created.',share_none:'Sharing files is not available in this browser. Tap “Save PDF”.',pdf_file:'report',
- r_title:'Site survey report',r_contractor:'Contractor',r_client:'Client',r_audio:'voice note attached',r_none:'No marks.'
+ r_page:'Page {a} of {b}',r_title:'Site survey report',r_contractor:'Contractor',r_client:'Client',r_audio:'voice note attached',r_none:'No marks.'
 }};
