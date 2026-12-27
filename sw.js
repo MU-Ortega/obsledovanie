@@ -1,4 +1,4 @@
-var V='obsledovanie-v3',ASR='obs-asr-1';
+var V='obsledovanie-v4',ASR='obs-asr-1';
 var FILES=['./','./index.html','./lang.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 var EXTRA=['./asr/models.json','./asr/worker.js'];
 /* заголовки изоляции нужны, чтобы распознавание считалось в несколько потоков */

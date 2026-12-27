@@ -61,6 +61,7 @@ audio{height:40px;max-width:100%}
   <div class="row"><button id="new" class="pri" data-i="new_survey"></button></div>
   <div id="hl"></div>
   <label for="ui_lang" data-i="ui_lang" style="margin-top:20px"></label><select id="ui_lang"></select>
+  <div class="msg" id="ver" style="margin-top:10px"></div>
 </div>
 
 <div id="ed" style="display:none">
@@ -72,7 +73,8 @@ audio{height:40px;max-width:100%}
     <label for="f_note" data-i="f_note"></label><input type="text" id="f_note">
   </div>
   <div id="photos"></div>
-  <div class="row"><label class="btn pri" for="file" style="display:inline-flex;align-items:center" data-i="add_photo"></label></div>
+  <div class="row"><button id="shoot" class="pri" data-i="shoot"></button><button id="pickp" data-i="from_gallery"></button></div>
+  <div class="msg" id="fmsg" role="status" style="margin:-2px 0 10px"></div>
   <div id="holder" style="display:none">
     <div id="tools">
       <div class="row"><div class="seg" role="group" id="toolseg">
@@ -117,12 +119,14 @@ audio{height:40px;max-width:100%}
     <div class="row" id="pout" style="display:none"><button id="save" class="pri" data-i="save_pdf"></button><button id="share" style="display:none" data-i="share"></button></div><div id="prev" style="display:flex;flex-direction:column;gap:10px;margin-top:10px"></div>
   </div>
 </div>
-<input id="file" type="file" accept="image/*" hidden>
+<input id="file" type="file" accept="image/*" hidden><input id="filecam" type="file" accept="image/*" capture="environment" hidden>
 
 <script src="./lang.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
+var VER='4 (27.12.2026)';
+var SS={get:function(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
 var LS={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 /* ---------- язык ---------- */
 var LANG=(function(){
@@ -134,7 +138,7 @@ function T(k,v){var s=L10N[LANG][k];if(s==null)s=L10N.ru[k];if(s==null)return k;
 function applyLang(){
   document.documentElement.lang=LANG;document.title=T('app_title');$('toolseg').setAttribute('aria-label',T('tool'));
   document.querySelectorAll('[data-i]').forEach(function(e){e.textContent=T(e.dataset.i)});
-  var u=$('ui_lang');u.innerHTML='';Object.keys(L10N).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=L10N[k]._name;u.appendChild(o)});u.value=LANG
+  var u=$('ui_lang');u.innerHTML='';Object.keys(L10N).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=L10N[k]._name;u.appendChild(o)});u.value=LANG;$('ver').textContent=T('version')+' '+VER
 }
 $('ui_lang').onchange=function(){LANG=this.value;LS.set('obs_lang',LANG);applyLang();home()};
 var drag=null,S=null,B=[],pi=0,tool='sel',sel=-1,draft=null,rec=null,saveQ=Promise.resolve(),tmr=0,pdfBlob=null;
@@ -148,13 +152,13 @@ function tx(mode,fn,st){st=st||'s';return db().then(function(d){return new Promi
 var pend=null;
 function save(){pend=S;clearTimeout(tmr);$('st').textContent=T('st_saving');tmr=setTimeout(flush,400)}
 function flush(){clearTimeout(tmr);var s=pend;pend=null;if(!s)return saveQ;
-  saveQ=saveQ.then(function(){s.upd=Date.now();return tx('readwrite',function(st){return st.put(s)}).then(function(id){s.id=id;$('st').textContent=T('st_saved')})}).catch(function(){$('st').textContent=T('st_nosave')});return saveQ}
+  saveQ=saveQ.then(function(){s.upd=Date.now();return tx('readwrite',function(st){return st.put(s)}).then(function(id){s.id=id;if(S===s)SS.set('obs_open',id);$('st').textContent=T('st_saved')})}).catch(function(){$('st').textContent=T('st_nosave')});return saveQ}
 document.addEventListener('visibilitychange',function(){if(document.hidden)flush()});
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 
 /* ---------- список ---------- */
 function home(){
-  asrCancel();var fl=flush();S=null;$('ed').style.display='none';$('home').style.display='block';
+  asrCancel();var fl=flush();S=null;SS.set('obs_open',null);$('ed').style.display='none';$('home').style.display='block';
   fl.then(function(){return tx('readonly',function(s){return s.getAll()})}).catch(function(){return[]}).then(function(list){
     list.sort(function(a,b){return b.upd-a.upd});var L=$('hl');L.innerHTML=list.length?'':'<p class="msg">'+T('no_surveys')+'</p>';
     list.forEach(function(s){var d=document.createElement('div');d.className='item';
@@ -166,9 +170,9 @@ function home(){
 }
 $('new').onclick=function(){S={obj:'',date:today(),who:'',note:'',cols:{id:1,type:1,text:1,voice:1},photos:[],nextId:1,logoL:lgDef().l||null,logoR:lgDef().r||null,upd:Date.now()};B=[];pi=0;show();save()};
 $('back').onclick=function(){stopRec();home()};
-function openS(s){S=s;B=[];pi=0;Promise.all(s.photos.map(function(p){return createImageBitmap(p.blob)})).then(function(a){B=a;show()})}
+function openS(s){S=s;SS.set('obs_open',s.id);B=[];pi=0;Promise.all(s.photos.map(function(p){return createImageBitmap(p.blob)})).then(function(a){B=a;show()})}
 function show(){
-  $('home').style.display='none';$('ed').style.display='block';sel=-1;
+  $('home').style.display='none';$('ed').style.display='block';sel=-1;$('fmsg').textContent='';
   $('f_obj').value=S.obj;$('f_date').value=S.date;$('f_who').value=S.who;$('f_note').value=S.note;
   document.querySelectorAll('[data-c]').forEach(function(c){c.checked=!!S.cols[c.dataset.c]});
   $('pout').style.display='none';$('pmsg').textContent='';$('asr_msg').textContent='';renderLogos();setPhoto(-1);asrUi()
@@ -177,13 +181,34 @@ function show(){
 document.querySelectorAll('[data-c]').forEach(function(c){c.onchange=function(){S.cols[c.dataset.c]=c.checked?1:0;save()}});
 
 /* ---------- фото ---------- */
-$('file').onchange=function(e){
-  var f=e.target.files[0];if(!f)return;var im=new Image();
-  im.onload=function(){var m=1600,s=Math.min(1,m/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s);
-    var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(im.src);
-    c.toBlob(function(b){S.photos.push({blob:b,w:w,h:h,anns:[],desc:'',orig:f.slice(0,f.size,f.type)});B.push(c);save();setPhoto(S.photos.length-1)},'image/jpeg',0.9)};
-  im.src=URL.createObjectURL(f);e.target.value=''
-};
+/* Файл сразу копируется в память: на Android доступ к выбранному файлу может пропасть. */
+function grab(f){
+  var p=f.arrayBuffer?f.arrayBuffer():Promise.reject();
+  return p.catch(function(){return new Promise(function(a,b){var r=new FileReader();r.onload=function(){a(r.result)};r.onerror=function(){b(r.error||new Error('read'))};r.readAsArrayBuffer(f)})}).then(function(x){if(!x.byteLength)throw new Error('empty');return new Blob([x],{type:f.type||''})})
+}
+function isHeic(b){return b.slice(4,12).arrayBuffer().then(function(x){var t=String.fromCharCode.apply(null,new Uint8Array(x));return/^ftyp(hei|hev|mif|msf|avci)/.test(t)})}
+function toCanvas(b){
+  function fit(im,iw,ih){if(!iw||!ih)throw new Error('size 0');var s=Math.min(1,1600/Math.max(iw,ih)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(iw*s));c.height=Math.max(1,Math.round(ih*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}
+  return new Promise(function(a,x){var u=URL.createObjectURL(b),im=new Image();im.onload=function(){try{a(fit(im,im.naturalWidth,im.naturalHeight))}catch(e){x(e)}URL.revokeObjectURL(u)};im.onerror=function(){URL.revokeObjectURL(u);x(new Error('decode'))};im.src=u})
+    .catch(function(){return createImageBitmap(b).then(function(m){var c=fit(m,m.width,m.height);m.close();return c})})
+}
+function addPhoto(f){
+  var sv=S,m=$('fmsg'),step='read',raw=null;if(!sv)return Promise.resolve();m.textContent=T('photo_adding');
+  return grab(f).then(function(b){raw=b;step='decode';return toCanvas(b)}).then(function(c){step='encode';
+    return new Promise(function(a,x){c.toBlob(function(b){b?a(b):x(new Error('toBlob'))},'image/jpeg',0.9)}).then(function(b){
+      if(S!==sv)return;S.photos.push({blob:b,w:c.width,h:c.height,anns:[],desc:'',orig:raw});B.push(c);save();setPhoto(S.photos.length-1);m.textContent=''})
+  }).catch(function(e){
+    console.warn('photo',step,e);
+    return(raw?isHeic(raw).catch(function(){return false}):Promise.resolve(false)).then(function(h){
+      m.textContent=h?T('photo_heic'):T('photo_fail',{d:[step,(e&&(e.name+' '+e.message))||'?',f.type||'-',Math.round(f.size/1024)+' KB'].join(', ')})})
+  })
+}
+/* пока открыта камера или галерея, телефон может выгрузить страницу: запоминаем, где были */
+function openPick(id){$('fmsg').textContent='';flush();SS.set('obs_pick','1');$(id).click()}
+$('shoot').onclick=function(){openPick('filecam')};$('pickp').onclick=function(){openPick('file')};
+['file','filecam'].forEach(function(i){
+  $(i).addEventListener('cancel',function(){SS.set('obs_pick',null)});
+  $(i).onchange=function(e){SS.set('obs_pick',null);var el=e.target,f=el.files[0];if(!f)return;addPhoto(f).then(function(){el.value=''})}});
 var TU=new WeakMap();
 function thumb(p){var u=TU.get(p);if(!u){u=URL.createObjectURL(p.blob);TU.set(p,u)}return u}
 function renderPhotos(){
@@ -354,7 +379,7 @@ function renderList(){
     q('.del').onclick=function(ev){ev.stopPropagation();var A=P().anns;pushOp({k:'del',a:a,idx:A.indexOf(a)});A.splice(A.indexOf(a),1);if(sel===a.id)sel=-1;renderList();redraw();save();asrUi()};
     q('.rec').onclick=function(){toggleRec(a,q('.rec'),au,q('.vrow .msg'),d)};
     q('.fbtn').onclick=function(){q('.fin').click()};
-    q('.fin').onchange=function(e){var f=e.target.files[0];if(!f)return;setAudio(a,f.slice(0,f.size,f.type||'audio/mpeg'),d);au.src=URL.createObjectURL(a.audio);au.style.display='block';q('.rec').textContent=T('rec_again');q('.vrow .msg').textContent=T('audio_ok');e.target.value='';redraw();save()};
+    q('.fin').onchange=function(e){var el=e.target,f=el.files[0];if(!f)return;grab(f).then(function(b){setAudio(a,new Blob([b],{type:f.type||'audio/mpeg'}),d);au.src=URL.createObjectURL(a.audio);au.style.display='block';q('.rec').textContent=T('rec_again');q('.vrow .msg').textContent=T('audio_ok');redraw();save()}).catch(function(){q('.vrow .msg').textContent=T('audio_fail')}).then(function(){el.value=''})};
     d.onclick=function(){if(sel!==a.id)select(a.id,false)};
     L.appendChild(d)})
 }
@@ -424,8 +449,8 @@ function addLogo(f){
   })
 }
 $('lgfile').onchange=function(e){
-  var files=Array.prototype.slice.call(e.target.files);e.target.value='';$('lgmsg').textContent='';
-  files.reduce(function(p,f){return p.then(function(){return addLogo(f)})},Promise.resolve()).then(function(){renderLogos();if(files.length)$('lgmsg').textContent=T('logo_added',{n:files.length})})
+  var el=e.target,files=Array.prototype.slice.call(el.files);$('lgmsg').textContent='';
+  files.reduce(function(p,f){return p.then(function(){return addLogo(f)})},Promise.resolve()).then(function(){renderLogos();if(files.length)$('lgmsg').textContent=T('logo_added',{n:files.length});el.value=''})
 };
 function lgBitmap(id){var l=LG.filter(function(x){return x.id===id})[0];return l?createImageBitmap(l.blob).catch(function(){return null}):Promise.resolve(null)}
 
@@ -568,7 +593,10 @@ $('share').onclick=function(){
 if(!HOSTED&&navigator.canShare&&typeof File==='function'){try{if(navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}))$('share').style.display=''}catch(e){}}
 if(!HOSTED&&'serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(function(){});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
-applyLang();lgLoad();home();asrInit();
+applyLang();lgLoad();asrInit();
+(function(){var id=Number(SS.get('obs_open')),pk=SS.get('obs_pick');SS.set('obs_pick',null);if(!id){home();return}
+  tx('readonly',function(s){return s.get(id)}).then(function(s){if(!s)throw 0;
+    return Promise.all(s.photos.map(function(p){return createImageBitmap(p.blob)})).then(function(a){S=s;B=a;pi=0;show();if(pk)$('fmsg').textContent=T('photo_lost')})}).catch(function(){S=null;home()})})();
 })();
 </script>
 </body>
