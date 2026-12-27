@@ -1,0 +1,106 @@
+{
+ "runtime": [
+  [
+   "ort/ort.wasm.min.js",
+   53796
+  ],
+  [
+   "ort/ort-wasm-simd-threaded.mjs",
+   24738
+  ],
+  [
+   "ort/ort-wasm-simd-threaded.wasm",
+   14848852
+  ]
+ ],
+ "models": [
+  {
+   "id": "gigaam-v4",
+   "engine": "gigaam-rnnt",
+   "langs": [
+    [
+     "ru",
+     "Русский"
+    ],
+    [
+     "en",
+     "English"
+    ]
+   ],
+   "files": {
+    "encoder": [
+     [
+      "gigaam-v4/encoder.00.bin",
+      20000000
+     ],
+     [
+      "gigaam-v4/encoder.01.bin",
+      20000000
+     ],
+     [
+      "gigaam-v4/encoder.02.bin",
+      20000000
+     ],
+     [
+      "gigaam-v4/encoder.03.bin",
+      20000000
+     ],
+     [
+      "gigaam-v4/encoder.04.bin",
+      20000000
+     ],
+     [
+      "gigaam-v4/encoder.05.bin",
+      20000000
+     ],
+     [
+      "gigaam-v4/encoder.06.bin",
+      20000000
+     ],
+     [
+      "gigaam-v4/encoder.07.bin",
+      20000000
+     ],
+     [
+      "gigaam-v4/encoder.08.bin",
+      20000000
+     ],
+     [
+      "gigaam-v4/encoder.09.bin",
+      20000000
+     ],
+     [
+      "gigaam-v4/encoder.10.bin",
+      20000000
+     ],
+     [
+      "gigaam-v4/encoder.11.bin",
+      20000000
+     ],
+     [
+      "gigaam-v4/encoder.12.bin",
+      77125
+     ]
+    ],
+    "decoder": [
+     [
+      "gigaam-v4/decoder.00.bin",
+      4600143
+     ]
+    ],
+    "joiner": [
+     [
+      "gigaam-v4/joiner.00.bin",
+      2712927
+     ]
+    ],
+    "tokens": [
+     [
+      "gigaam-v4/tokens.00.bin",
+      9982
+     ]
+    ]
+   }
+  }
+ ]
+}
