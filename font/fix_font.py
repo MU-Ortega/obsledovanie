@@ -24,6 +24,14 @@ def add(ch,parts,adv):
     n='uni%04X'%ord(ch); order=new.getGlyphOrder(); new.setGlyphOrder(order+[n]); put(n,parts,adv)
     for t in new['cmap'].tables:
         if t.isUnicode(): t.cmap[ord(ch)]=n
+# строчная "з" в osifont почти с прописную и читается как цифра 3: уменьшаем до высоты других строчных,
+# толщину горизонтальных штрихов сохраняем
+def low(y):
+    X=[5,146,626,767,1149,1295]; k=(1002-428)/862; Y=[5,146]; Y+= [Y[1]+480*k]; Y+=[Y[2]+141]; Y+=[Y[3]+382*k]; Y+=[Y[4]+146]
+    return float(np.interp(y,X,Y))
+zr=reg['glyf'][cr[ord('з')]]; zg=new['glyf'][cn[ord('з')]]; R=zr.getCoordinates(reg['glyf'])[0]; assert len(R)==len(zg.coordinates)
+from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
+zg.coordinates=GlyphCoordinates([(round(x*.97+tan*low(y)+dx),round(low(y))) for x,y in R]); zg.recalcBounds(new['glyf']); new['hmtx'][cn[ord('з')]]=(new['hmtx'][cn[ord('з')]][0],zg.xMin)
 p=cn[ord('.')]; a=new['hmtx'][p][0]; add('…',[(gs_new,p,(1,0,0,1,k*a,0)) for k in range(3)],3*a)
 for ch,s in (('“','‘'),('”','’'),('„',',')):
     if ord(s) in cn: q=cn[ord(s)]; a=new['hmtx'][q][0]; st=int(a*.75); add(ch,[(gs_new,q,(1,0,0,1,k*st,0)) for k in range(2)],a+st)

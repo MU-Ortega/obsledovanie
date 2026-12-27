@@ -135,7 +135,7 @@ audio{height:40px;max-width:100%}
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var VER='6 (27.12.2026)';
+var VER='7 (28.12.2026)';
 /* журнал последних событий: только технические записи, без содержимого обследований */
 function dlog(x){try{var a=JSON.parse(localStorage.getItem('obs_log')||'[]');a.push(new Date().toTimeString().slice(0,8)+' '+x);localStorage.setItem('obs_log',JSON.stringify(a.slice(-40)))}catch(e){}}
 var SS={get:function(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};

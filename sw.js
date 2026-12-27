@@ -1,9 +1,9 @@
-var V='obsledovanie-v6',ASR='obs-asr-1';
+var V='obsledovanie-v7',ASR='obs-asr-1';
 var FILES=['./','./index.html','./lang.js','./font/draft-italic.woff2','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 var EXTRA=['./asr/models.json','./asr/worker.js'];
 /* заголовки изоляции нужны, чтобы распознавание считалось в несколько потоков */
 function iso(r){if(!r||r.status===0||r.type==='opaque')return r;var h=new Headers(r.headers);h.set('Cross-Origin-Opener-Policy','same-origin');h.set('Cross-Origin-Embedder-Policy','require-corp');h.set('Cross-Origin-Resource-Policy','same-origin');return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h})}
-self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(FILES).then(function(){return Promise.all(EXTRA.map(function(f){return c.add(f).catch(function(){})}))})}).then(function(){return self.skipWaiting()}))});
+self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(FILES.map(function(f){return new Request(f,{cache:'reload'})})).then(function(){return Promise.all(EXTRA.map(function(f){return c.add(f).catch(function(){})}))})}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('obsledovanie-')===0&&k!==V}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){
   var r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;
